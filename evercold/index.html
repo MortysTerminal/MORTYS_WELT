@@ -41,10 +41,6 @@ header { display: flex; flex-direction: column; gap: 16px; }
 .lead { color: var(--leise); max-width: 60ch; }
 .stand { color: var(--leise); font-size: 15px; }
 
-/* OrnamentTitel: Titel und Goldlinie */
-.ornament { display: flex; align-items: center; gap: 16px; }
-.ornament::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gelb), rgba(245,192,124,.15)); }
-
 /* Fenster */
 .fenster { background: var(--fenster); border-radius: 12px; box-shadow: var(--schatten); overflow: hidden; }
 .fenster-kopf { background: var(--kopf); padding: 12px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -417,7 +413,7 @@ footer p { max-width: 65ch; }
 <li><span class="rot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span><h3>Material auf Verdacht teuer kaufen</h3><span class="warum">Welche Materialien Evercold braucht, weiß noch niemand.</span></li>
 </ul></section>
 <footer>
-  <div class="ornament"><h2 style="font-size:22px">Mortys Welt</h2></div>
+  <h2 style="font-size:22px">Mortys Welt</h2>
   <p>Das ist eine inoffizielle Fan-Übersicht und kein Angebot von Square Enix. Alle Angaben stehen nach bestem Wissen auf dem Stand vom <span class="mono">10.11.2026</span>, und bis zum Launch kann sich noch einiges ändern, wie die Ampeln auf Abwarten zeigen.</p>
   <p>Die Begriffe stehen so da wie im deutschen Client, geprüft gegen de.finalfantasyxiv.com, und das ganze Video dazu gibt es auf YouTube bei Mortys Welt. Wenn dir ein Tipp fehlt, schreib ihn gern in den Discord unter <a href="https://discord.gg/GVYpcej">discord.gg/GVYpcej</a>.</p>
   <p>Alle Kanäle findest du auf <a href="https://mortys-welt.com/">mortys-welt.com</a>.</p>
