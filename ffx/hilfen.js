@@ -31,9 +31,11 @@ const PFADE = {
 export const symbol = (name) => `<svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PFADE[name]}</svg>`;
 // Fenster nebeneinander: am breiten Bildschirm zwei unabhängige Spalten, damit ein aufgeklapptes Fenster keine Lücke reißt.
 export const breit = globalThis.matchMedia?.('(min-width: 1000px)');
-export const raster = (teile) => {
+// Mit spaltenweise läuft die Reihenfolge wie im Spiel erst links von oben nach unten, dann rechts weiter.
+export const raster = (teile, spaltenweise = false) => {
   const da = teile.filter(Boolean);
   if (!breit?.matches) return da.join('');
-  return `<div class="raster">${[0, 1].map((k) => `<div class="stapel">${da.filter((_, i) => i % 2 === k).join('')}</div>`).join('')}</div>`;
+  const spalte = (i) => (spaltenweise ? Number(i >= Math.ceil(da.length / 2)) : i % 2);
+  return `<div class="raster">${[0, 1].map((k) => `<div class="stapel">${da.filter((_, i) => spalte(i) === k).join('')}</div>`).join('')}</div>`;
 };
 export const titel = (text) => `<h1 class="seitentitel">${text}</h1>`;

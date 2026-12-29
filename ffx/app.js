@@ -146,7 +146,7 @@ function zeigeArten() {
         <div class="fenster-inhalt"><p>Alle ${esc(a.mehrzahl)} je ${a.ziel}-mal fangen.</p><p>Belohnung: <b class="beute">${esc(beute(a.zucht.belohnung))}</b></p>
         ${a.notiz && auf ? `<p class="leise">${esc(a.notiz)}</p>` : ''}${fertig ? haken(a.zucht.id) : ''}</div>
         ${auf ? `<ul class="zeilen trenner">${liste.map((m) => monsterZeile(m, true)).join('')}</ul>` : ''}</section>`;
-    })) + '</div>';
+    }), true) + '</div>';
 }
 
 function regelBlock(s, mitBesiegt) {
@@ -160,7 +160,7 @@ function regelBlock(s, mitBesiegt) {
     ${fertig ? (mitBesiegt ? haken(s.id) : `<div class="haken"><button data-t="abgeholt" data-id="${s.id}" aria-pressed="${!!stand.abgeholt[s.id]}">${stand.abgeholt[s.id] ? symbol('haken') : ''}Abgeholt</button></div>`) : ''}</div></section>`;
 }
 const zeigeSpezial = () => `<div class="stapel">${titel('Spezialzüchtungen')}<p class="leise">Die stärksten Gegner der Farm. Für Deus musst du alle anderen Züchtungen einmal besiegt haben, deshalb gibt es überall den Knopf Besiegt.</p>` +
-  raster(d.spezial.map((s) => regelBlock(s, true))) + '</div>';
+  raster(d.spezial.map((s) => regelBlock(s, true)), true) + '</div>';
 
 function zeigeUeberblick() {
   const summe = gefangen();
