@@ -23,6 +23,7 @@ const PFADE = {
   laden: '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
   schwert: '<path d="M20 4h-4.5L7 12.5 11.5 17 20 8.5zM5 13l6 6M8 16l-4 4"/>',
   sichern: '<path d="M12 4v10M8 10.5l4 4 4-4M5 16v3.5h14V16"/>',
+  handy: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
   fenster: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M14 5v14"/>',
   achtung: '<path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.1"/>',

@@ -62,10 +62,14 @@ export function aendern(feld, id, wert) {
   return bereinigen(s);
 }
 
-// Ersetzt den ganzen Stand. Der bisherige wird aufgehoben, außer er ist leer, sonst ginge beim zweiten Zurücksetzen alles verloren.
+export const gleich = (a, b) => FELDER.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
+
+// Ersetzt den ganzen Stand. Der bisherige wird aufgehoben, außer er ist leer oder derselbe. Sonst ginge er verloren,
+// wenn jemand zweimal zurücksetzt oder denselben Link zweimal übernimmt.
 export function ersetzen(neu) {
   const alt = rohstand();
-  if (!istLeer(bereinigen(alt))) merken('stand-vorher', alt);
+  const bisher = bereinigen(alt);
+  if (!istLeer(bisher) && !gleich(bisher, bereinigen(neu))) merken('stand-vorher', alt);
   const s = { ...neu, geaendert: new Date().toISOString() };
   ungespeichert = merken('stand', s) ? null : { ganz: s, einzeln: [] };
   return bereinigen(s);
@@ -102,9 +106,9 @@ export function alsCode(s) {
   return `${kern}.${pruefsumme(kern)}`;
 }
 export function ausCode(eingabe) {
-  const text = String(eingabe).replace(/\s+/g, '');
-  const teile = text.split('.');
-  if (teile.length !== 6 || teile[0] !== 'FFX1' || pruefsumme(teile.slice(0, 5).join('.')) !== teile[5]) return null;
+  // Findet den Code auch in einem ganzen Link oder in einer Nachricht. Die Prüfsumme am Ende hat immer sieben Zeichen.
+  const teile = String(eingabe).replace(/\s+/g, '').match(/FFX1(?:\.[0-9a-z]+){4}\.[0-9a-z]{7}/)?.[0].split('.');
+  if (!teile || pruefsumme(teile.slice(0, 5).join('.')) !== teile[5]) return null;
   const roh = { gefangen: {}, besiegt: {}, abgeholt: {}, waffen: {} };
   ids.gefangen.forEach((id, i) => { roh.gefangen[id] = parseInt(teile[1][i] || '0', 36); });
   FELDER.slice(1).forEach((f, nr) => ids[f].forEach((id, i) => {

@@ -126,7 +126,11 @@ for (let runde = 0; runde < 500; runde++) {
   const stelle = 5 + Math.floor(Math.random() * 100);
   assert.equal(sp.ausCode(code.slice(0, stelle) + (code[stelle] === '1' ? '2' : '1') + code.slice(stelle + 1)), null);
 }
-for (const kaputt of ['', 'FFX1', 'MW1:abc', 'FFX1.....', null]) assert.equal(sp.ausCode(kaputt), null);
+const mitFang = sp.leer();
+mitFang.gefangen.dingo = 4;
+const muster = sp.alsCode(mitFang);
+for (const text of [`https://example.org/ffx/#stand=${muster}`, `Hier mein Stand: ${muster}\nViel Spaß!`]) assert.equal(sp.ausCode(text)?.gefangen.dingo, 4);
+for (const kaputt of [`https://example.org/ffx/#stand=${muster.slice(0, 90)}`, '', 'FFX1', 'MW1:abc', 'FFX1.....', null]) assert.equal(sp.ausCode(kaputt), null);
 
 // Ersetzen lässt sich rückgängig machen, auch nach doppeltem Zurücksetzen
 sp.ersetzen(sp.leer());
@@ -140,6 +144,13 @@ sp.ersetzen(sp.leer());
 sp.aendern('gefangen', 'dingo', 7);
 sp.zurueckholen();
 assert.deepEqual([sp.laden().gefangen.dingo, sp.vorher().gefangen.dingo], [3, 7]);
+// Denselben Stand zweimal übernehmen darf die Kopie des alten nicht überschreiben
+const gleicher = { ...sp.leer(), gefangen: { skoll: 2, dingo: 3 } };
+sp.ersetzen({ ...sp.leer(), gefangen: { dingo: 9 } });
+sp.ersetzen(gleicher);
+sp.ersetzen(gleicher);
+assert.deepEqual(sp.vorher().gefangen, { dingo: 9 });
+sp.ersetzen({ ...sp.leer(), gefangen: { dingo: 3 } });
 // Einträge aus einer neueren Fassung überstehen eine Änderung in der alten
 const neuer = JSON.parse(lager.get('ffx-helfer:stand'));
 neuer.waffen['neue-waffe'] = true;

@@ -3,6 +3,7 @@ import { $, esc, zahl, glatt, merken, erinnern, symbol, titel, raster, breit, VO
 import * as speicher from './speicher.js';
 import * as basteln from './basteln.js';
 import * as waffen from './waffen.js';
+import { qrBild } from './qr.js';
 
 let d;
 let stand = speicher.leer();
@@ -98,7 +99,8 @@ function zeigeMenue() {
       ${karte(`#basteln/${ziel('basteln')}`, 'kolben', 'Rikkus Mischungen', `<p>Was beim Basteln aus zwei Items wird, und welche Items du für einen Effekt brauchst.</p>
         <p class="leise">64 Ergebnisse aus 112 Items</p>`)}
     </nav>
-    <footer><p class="knoepfe"><a class="textknopf" href="#mehr/sichern">Fortschritt sichern</a><a class="textknopf" href="#mehr/info">Über die App und Datenschutz</a></p>
+    <footer><a class="knopf" href="#mehr/uebertragen">${symbol('handy')} Auf ein anderes Gerät übertragen</a>
+      <p class="knoepfe"><a class="textknopf" href="#mehr/sichern">Fortschritt sichern</a><a class="textknopf" href="#mehr/info">Über die App und Datenschutz</a></p>
       <a class="marke" href="/"><img src="mortys-welt.svg" alt="" width="32" height="32"> Mortys Welt</a></footer></div>`;
 }
 
@@ -177,7 +179,7 @@ function zeigeUeberblick() {
       <li>Die Ringe um die Punkte zeigen die Ziele: 1-mal fürs Gebiet, 3- bis 10-mal für die Art, 10-mal für Deus.</li>
       </ul></section>`,
     `<section class="fenster"><div class="fenster-kopf"><h2>Fortschritt sichern</h2></div>
-      <div class="fenster-inhalt"><p>Nimm deinen Stand auf ein anderes Gerät mit oder leg dir eine Sicherung an.</p><div class="knoepfe"><a class="knopf" href="#mehr/sichern">Zur Sicherung</a></div></div></section>`,
+      <div class="fenster-inhalt"><p>Nimm deinen Stand auf ein anderes Gerät mit oder leg dir eine Sicherung an.</p><div class="knoepfe"><a class="knopf" href="#mehr/uebertragen">Übertragen</a><a class="knopf" href="#mehr/sichern">Sichern</a></div></div></section>`,
   ])}</div>`;
 }
 
@@ -191,11 +193,8 @@ function zeigeSichern() {
     <p class="leise">Gespeichert wird automatisch bei jedem Tippen, und zwar nur in diesem Browser auf diesem Gerät.</p>
     ${raster([
     `<section class="fenster"><div class="fenster-kopf"><h2>Auf ein anderes Gerät</h2></div>
-      <div class="fenster-inhalt"><p>Kopiere den Code und füge ihn auf dem anderen Gerät hier wieder ein.</p>
-      <div class="knoepfe"><button class="knopf haupt" data-t="code-kopieren" data-sakuga="tap">Code kopieren</button></div>
-      <textarea id="code-aus" readonly hidden rows="4" aria-label="Dein Code"></textarea>
-      <label class="feld"><span>Code von einem anderen Gerät</span><textarea id="code-ein" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="FFX1..."></textarea></label>
-      <div class="knoepfe"><button class="knopf" data-t="code-einspielen">Code übernehmen</button></div></div></section>`,
+      <div class="fenster-inhalt"><p>Vom PC aufs Handy geht es am schnellsten mit dem QR-Code, sonst mit einem Link.</p>
+      <div class="knoepfe"><a class="knopf haupt" href="#mehr/uebertragen" data-sakuga="tap">Fortschritt übertragen</a></div></div></section>`,
     `<section class="fenster"><div class="fenster-kopf"><h2>Als Datei</h2></div>
       <div class="fenster-inhalt"><p>Eine Datei hilft dir, falls der Browser seine Daten verliert.</p>
       <div class="knoepfe"><button class="knopf" data-t="datei-laden">Sicherung laden</button>
@@ -204,12 +203,74 @@ function zeigeSichern() {
     installiert ? '' : `<section class="fenster"><div class="fenster-kopf"><h2>Auf den Home-Bildschirm</h2></div>
       <div class="fenster-inhalt"><p>Dann startet der FFX-Helfer wie eine App und läuft auch ohne Internet.</p>
       ${installieren ? '<div class="knoepfe"><button class="knopf" data-t="installieren">App installieren</button></div>' : '<p>Am iPhone tippst du in Safari auf Teilen und dann auf Zum Home-Bildschirm. Unter Android steht im Menü von Chrome der Punkt Zum Startbildschirm hinzufügen.</p>'}
-      ${safari ? '<p class="leise">Safari kann den Fortschritt einer Webseite löschen, wenn du sie sieben Tage lang nicht benutzt. Auf dem Home-Bildschirm passiert das nicht. Dort fängt die App leer an, also kopiere vorher den Code.</p>' : ''}</div></section>`,
+      ${safari ? '<p class="leise">Safari kann den Fortschritt einer Webseite löschen, wenn du sie sieben Tage lang nicht benutzt. Auf dem Home-Bildschirm passiert das nicht. Dort fängt die App leer an, deinen Stand nimmst du mit <a href="#mehr/uebertragen">Übertragen</a> mit.</p>' : ''}</div></section>`,
     `<section class="fenster"><div class="fenster-kopf"><h2>Neu anfangen</h2></div>
       <div class="fenster-inhalt"><p>Setzt Fänge, Belohnungen und Waffen auf 0.</p>
       <div class="knoepfe"><button class="knopf gefahr" data-t="zurueck">Alles zurücksetzen</button>
       ${speicher.vorher() ? '<button class="knopf" data-t="zurueckholen">Vorherigen Stand zurückholen</button>' : ''}</div></div></section>`,
     ])}</div>`;
+}
+
+/* ---------- Übertragen ---------- */
+// Der Stand steckt im Link hinter dem #. Diesen Teil schickt der Browser nicht an den Server.
+const standLink = () => `${new URL('./', location.href).href}#stand=${speicher.alsCode(stand)}`;
+const umfang = (s) => {
+  const faenge = Object.values(s.gefangen).reduce((a, b) => a + b, 0);
+  const [teile] = waffen.teileZahl(s);
+  const weitere = ['besiegt', 'abgeholt', 'waffen'].reduce((a, f) => a + Object.keys(s[f]).length, 0) - teile;
+  return `${faenge === 1 ? '1 Fang' : `${zahl(faenge)} Fänge`}, ${teile === 1 ? '1 Waffenteil' : `${teile} Waffenteile`}${weitere ? `, ${weitere === 1 ? '1 weiterer' : `${weitere} weitere`} Haken` : ''}`;
+};
+
+// So viel Platz hat der QR-Code in seinem Fenster, am breiten Bildschirm neben Seitenleiste und zweiter Spalte.
+const qrPlatz = () => { const b = document.documentElement.clientWidth; return Math.min(400, breit.matches ? (b - 352) / 2 - 48 : b - 64); };
+const NUR_BROWSER = 'Öffnet sich der Link innerhalb einer anderen App wie Discord, dann öffne ihn erst in deinem normalen Browser. Sonst landet dein Fortschritt im Speicher dieser App.';
+
+function zeigeUebertragen() {
+  if (location.hash.startsWith('#stand')) return zeigeAnkunft();
+  const leer = speicher.istLeer(stand);
+  const perQr = `<section class="fenster"><div class="fenster-kopf">${symbol('handy')}<h2>Mit der Handykamera</h2></div>
+    <div class="fenster-inhalt">${leer ? '<p>Sobald du etwas eingetragen hast, erscheint hier dein QR-Code.</p>' : `<ol class="ablauf"><li>Halte die Kamera deines Handys auf den Code.</li><li>Tippe auf den Link, der erscheint.</li><li>Tippe am Handy auf Übernehmen.</li></ol>${qrBild(standLink(), 'QR-Code mit deinem Fortschritt', qrPlatz())}`}</div></section>`;
+  const perLink = `<section class="fenster"><div class="fenster-kopf"><h2>Mit einem Link</h2></div>
+    <div class="fenster-inhalt">${leer ? '<p>Sobald du etwas eingetragen hast, kannst du dir hier einen Link schicken.</p>' : `<p>Schick dir den Link selbst, zum Beispiel per Messenger oder Mail. Öffne ihn auf dem anderen Gerät und tippe dort auf Übernehmen.</p><p class="leise">${NUR_BROWSER}</p>
+      <div class="knoepfe">${navigator.share ? '<button class="knopf haupt" data-t="link-teilen" data-sakuga="tap">Link teilen</button>' : ''}<button class="knopf${navigator.share ? '' : ' haupt'}" data-t="link-kopieren" data-sakuga="tap">Link kopieren</button></div>
+      <textarea id="link-aus" readonly hidden rows="4" aria-label="Dein Link"></textarea>`}</div></section>`;
+  return `<div class="stapel">${titel('Fortschritt übertragen')}
+    <p class="leise">So spielst du am Handy weiter, wo du am PC aufgehört hast, oder umgekehrt.</p>
+    ${raster([
+    ...(breit.matches ? [perQr, perLink] : [perLink, perQr]),
+    `<section class="fenster"><div class="fenster-kopf"><h2>Link von Hand einfügen</h2></div>
+      <div class="fenster-inhalt"><p>Das brauchst du, wenn der FFX-Helfer am iPhone auf dem Home-Bildschirm liegt, denn Links öffnen sich dort immer im Browser.</p>
+      <label class="feld"><span>Link vom anderen Gerät</span><textarea id="code-ein" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <div class="knoepfe"><button class="knopf" data-t="code-einspielen">Übernehmen</button></div></div></section>`,
+    `<section class="fenster"><div class="fenster-kopf"><h2>Gut zu wissen</h2></div>
+      <ul class="tipps">
+      <li>Übertragen wird eine Kopie. Was du danach auf einem Gerät einträgst, erscheint nicht von selbst auf dem anderen.</li>
+      <li>Der Link enthält den Stand von jetzt. Für einen neueren Stand brauchst du einen neuen Link.</li>
+      <li>Der übertragene Stand ersetzt den auf dem anderen Gerät. Den alten holst du dort unter <a href="#mehr/sichern">Sichern</a> zurück.</li>
+      </ul></section>`,
+    ])}</div>`;
+}
+
+// Jemand hat einen Link oder QR-Code geöffnet. Ersetzt wird erst nach einem Tippen.
+function zeigeAnkunft() {
+  const neu = speicher.ausCode(location.hash);
+  if (!neu || speicher.istLeer(neu)) return `<div class="stapel">${titel('Fortschritt übernehmen')}
+    <section class="fenster"><div class="fenster-inhalt"><p>${neu ? 'In diesem Link steckt noch kein Fortschritt.' : 'Dieser Link ist unvollständig. Erzeuge ihn auf dem anderen Gerät noch einmal und kopiere ihn ganz.'}</p>
+    <div class="knoepfe"><a class="knopf" href="#">Zum Menü</a></div></div></section></div>`;
+  if (speicher.gleich(neu, stand)) return `<div class="stapel">${titel('Fortschritt übernehmen')}
+    <section class="fenster"><div class="fenster-inhalt"><p>Dieser Stand ist schon auf diesem Gerät, du kannst direkt weitermachen.</p>
+    <div class="knoepfe"><a class="knopf haupt" href="#">Zum Menü</a></div></div></section></div>`;
+  const hierLeer = speicher.istLeer(stand);
+  const iphone = safari && navigator.maxTouchPoints > 1;
+  return `<div class="stapel">${titel('Fortschritt übernehmen')}
+    <section class="fenster"><dl class="vergleich"><div><dt>Aus dem Link</dt><dd><b>${umfang(neu)}</b></dd></div><div><dt>Auf diesem Gerät</dt><dd>${hierLeer ? 'noch nichts' : umfang(stand)}</dd></div></dl>
+      <div class="fenster-inhalt trenner"><p>${hierLeer ? 'Danach machst du hier genau dort weiter.' : 'Der Stand aus dem Link ersetzt den auf diesem Gerät. Den bisherigen kannst du unter Sichern zurückholen.'}</p>
+      ${installiert ? '' : `<p class="leise">${NUR_BROWSER}</p>`}
+      <div class="knoepfe"><button class="knopf haupt" data-t="ankunft-ja" data-sakuga="tap">Übernehmen</button><a class="knopf" href="#">Nicht übernehmen</a></div></div></section>
+    ${iphone ? `<section class="fenster"><div class="fenster-kopf"><h2>App auf dem Home-Bildschirm?</h2></div>
+      <div class="fenster-inhalt"><p>Sie hat einen eigenen Speicher und bekommt von hier nichts mit. Kopiere den Link, öffne die App und füge ihn dort unter Übertragen ein.</p>
+      <div class="knoepfe"><button class="knopf" data-t="ankunft-kopieren">Link kopieren</button></div>
+      <textarea id="link-aus" readonly hidden rows="4" aria-label="Dein Link"></textarea></div></section>` : ''}</div>`;
 }
 
 const link = (adresse, text) => `<a href="${adresse}" target="_blank" rel="noopener noreferrer">${text}</a>`;
@@ -220,6 +281,7 @@ const zeigeInfo = () => `<div class="stapel">${titel('Über den FFX-Helfer')}
     <p>Fehler gefunden? Sag mir im ${link('https://www.twitch.tv/mortys_welt', 'Stream auf Twitch')} Bescheid.</p></div></section>`,
   `<section class="fenster"><div class="fenster-kopf"><h2>Datenschutz</h2></div>
     <div class="fenster-inhalt"><p>Dein Fortschritt bleibt in deinem Browser. Er wird nirgendwohin geschickt und niemand außer dir kann ihn sehen. Es gibt keine Konten, keine Werbung und keine Statistik.</p>
+    <p>Beim Übertragen steckt dein Fortschritt im Link. Den Teil bekommt der Server nicht zu sehen, aber jeder, dem du den Link gibst.</p>
     <p>Im Browserspeicher liegen dein Fortschritt und ein paar Einstellungen wie das zuletzt geöffnete Gebiet, dazu eine Kopie der App für die Nutzung ohne Internet. Du löschst alles, indem du in deinem Browser die Daten dieser Webseite entfernst.</p>
     <p>Die Seite liegt bei GitHub Pages. GitHub speichert beim Aufruf aus Sicherheitsgründen deine IP-Adresse, mehr dazu steht in der ${link('https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement', 'Datenschutzerklärung von GitHub')}.</p>
     <p>${link('https://rahft.com/talents/mortys_welt/#imprint', 'Impressum')}</p></div></section>`,
@@ -236,7 +298,7 @@ const SEITEN = {
   farm: { gebiete: ['Gebiete', zeigeGebiete], arten: ['Arten', zeigeArten], spezial: ['Spezial', zeigeSpezial], ueberblick: ['Überblick', zeigeUeberblick] },
   waffen: { liste: ['Waffen', () => waffen.zeigeWaffen(stand, (id) => fortschritt(d.extras.find((x) => x.id === id).regel))], spiegel: ['Spiegel', () => waffen.zeigeSpiegel(stand)] },
   basteln: { liste: ['Ergebnisse', basteln.zeigeErgebnisse], mischen: ['Mischen', basteln.zeigeMischen] },
-  mehr: { sichern: ['Sichern', zeigeSichern], info: ['Info', zeigeInfo] },
+  mehr: { uebertragen: ['Übertragen', zeigeUebertragen], sichern: ['Sichern', zeigeSichern], info: ['Info', zeigeInfo] },
 };
 const BEREICHE = { farm: ['Monsterfarm', 'kaefig'], waffen: ['Solaris-Waffen', 'schwert'], basteln: ['Rikkus Mischungen', 'kolben'], mehr: ['Dein Fortschritt', 'sichern'] };
 
@@ -263,6 +325,7 @@ function navigation(bereich, ansicht) {
     <button class="textknopf" data-t="stream-fenster">${symbol('fenster')} Fenster für den Stream</button>`;
 }
 const seite = () => {
+  if (location.hash.startsWith('#stand')) return ['mehr', 'uebertragen'];
   const [bereich, ansicht] = location.hash.slice(1).split('/');
   return Object.hasOwn(SEITEN, bereich) ? [bereich, Object.hasOwn(SEITEN[bereich], ansicht) ? ansicht : Object.keys(SEITEN[bereich])[0]] : ['menue', ''];
 };
@@ -389,12 +452,25 @@ document.addEventListener('click', async (e) => {
     installieren?.prompt();
     installieren = null;
     zeichnen();
-  } else if (t === 'code-kopieren') {
-    codeKopieren();
+  } else if (t === 'link-kopieren') {
+    linkKopieren(standLink());
+  } else if (t === 'ankunft-kopieren') {
+    linkKopieren(location.href);
+  } else if (t === 'link-teilen') {
+    navigator.share({ title: 'Mein FFX-Fortschritt', url: standLink() }).catch((fehler) => { if (fehler.name !== 'AbortError') linkKopieren(standLink()); });
+  } else if (t === 'ankunft-ja') {
+    const neu = speicher.ausCode(location.hash);
+    if (!neu) return;
+    uebernehmen(speicher.ersetzen(neu));
+    if (!speicher.dauerhaft()) return melden('Dein Browser konnte den Fortschritt nicht speichern. Öffne den Link in einem anderen Browser.');
+    history.replaceState(null, '', location.pathname); // sonst käme die Frage beim Neuladen wieder
+    seitenwechsel();
+    melden('Fortschritt übernommen, du kannst hier weitermachen.');
   } else if (t === 'code-einspielen') {
     const neu = speicher.ausCode($('#code-ein').value);
-    if (!neu) melden('Dieser Code ist unvollständig oder stammt nicht aus dem FFX-Helfer. Kopiere ihn noch einmal ganz.');
-    else if (darfErsetzen()) ersetzen(neu, 'Fortschritt übernommen.');
+    if (!neu) melden('Dieser Link ist unvollständig oder stammt nicht aus dem FFX-Helfer. Kopiere ihn noch einmal ganz.');
+    else if (speicher.istLeer(neu)) melden('In diesem Link steckt noch kein Fortschritt.');
+    else if (darfErsetzen()) { $('#code-ein').value = ''; ersetzen(neu, 'Fortschritt übernommen.'); }
   } else if (t === 'datei-laden') {
     dateiLaden();
   } else if (waffen.klick(t, id) || basteln.klick(t, id)) {
@@ -404,17 +480,17 @@ document.addEventListener('click', async (e) => {
 
 const darfErsetzen = () => speicher.istLeer(stand) || confirm('Deinen jetzigen Fortschritt auf diesem Gerät ersetzen?');
 
-async function codeKopieren() {
-  const feld = $('#code-aus');
-  feld.value = speicher.alsCode(stand);
+async function linkKopieren(adresse) {
+  const feld = $('#link-aus');
+  feld.value = adresse;
   try {
     await navigator.clipboard.writeText(feld.value);
-    melden('Code kopiert. Füge ihn auf dem anderen Gerät unter Fortschritt sichern ein.');
+    melden('Link kopiert. Schick ihn dir auf das andere Gerät.');
   } catch {
     feld.hidden = false;
     feld.focus();
     feld.select();
-    melden('Der Code ist markiert. Kopiere ihn von Hand.');
+    melden('Der Link ist markiert. Kopiere ihn von Hand.');
   }
 }
 

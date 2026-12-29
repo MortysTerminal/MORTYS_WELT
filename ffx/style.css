@@ -172,6 +172,17 @@ textarea::placeholder { color: var(--leise); opacity: 1; }
 
 @media (min-width: 600px) { .liste li { padding: 12px 24px; } .tipps { padding: 24px; } }
 
+/* Übertragen */
+.qr { display: block; max-width: 100%; height: auto; margin: 4px auto 0; border-radius: 8px; background: var(--text); fill: var(--eingabe); }
+.ablauf { list-style: decimal; padding-left: 28px; display: flex; flex-direction: column; gap: 4px; }
+.ablauf ::marker { color: var(--gelb); font-weight: 700; }
+.trenner { border-top: 1px solid var(--linie); }
+.vergleich { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 16px; }
+@media (min-width: 600px) { .vergleich { padding: 24px; } }
+.vergleich dt { font-size: 15px; color: var(--leise); }
+.vergleich dd { margin: 0; line-height: 1.4; }
+.vergleich b { color: var(--gelb); }
+
 /* Untere Leiste */
 #leiste { position: fixed; inset: auto 0 0; z-index: 3; display: flex; justify-content: center; background: var(--fenster); box-shadow: 0 -4px 16px rgba(0, 0, 0, .4); padding-bottom: env(safe-area-inset-bottom); }
 #leiste a { flex: 1 1 auto; max-width: 152px; min-width: 0; padding: 0 4px; height: var(--leiste); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--leise); text-decoration: none; }

@@ -1,10 +1,10 @@
 // Macht den FFX-Helfer ohne Internet nutzbar. Jede Fassung liegt vollständig in einem eigenen Lager,
 // damit nie Dateien aus zwei Fassungen zusammentreffen. Die Kennung hinten ist die Prüfsumme aller Dateien:
 // nach jeder Änderung "node _test/ffx/pruefen.mjs --kennung" ausführen, sonst bekommt niemand die neue Fassung.
-const KENNUNG = 'd0d1d3d4c8';
+const KENNUNG = '24314a97ed';
 const LAGER = `ffx-helfer-${KENNUNG}`;
 const DATEIEN = [
-  './', 'style.css', 'app.js', 'hilfen.js', 'speicher.js', 'basteln.js', 'waffen.js',
+  './', 'style.css', 'app.js', 'hilfen.js', 'speicher.js', 'basteln.js', 'waffen.js', 'qr.js',
   'daten.json', 'mischungen.json', 'waffen.json', 'manifest.webmanifest', 'mortys-welt.svg',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
   'schrift/Inter-Variable.woff', 'schrift/JetBrainsMono-Variable.woff',
