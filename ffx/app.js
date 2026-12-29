@@ -4,6 +4,7 @@ import * as speicher from './speicher.js';
 import * as basteln from './basteln.js';
 import * as waffen from './waffen.js';
 import { qrBild } from './qr.js';
+import * as effekte from './effekte.js';
 
 let d;
 let stand = speicher.leer();
@@ -17,6 +18,10 @@ const n = (id) => stand.gefangen[id] || 0;
 const mitglieder = {};
 const zaehle = (liste, ziel) => liste.filter((m) => n(m.id) >= ziel).length;
 const gebietFertig = (g) => zaehle(mitglieder[g.id], 1) === mitglieder[g.id].length;
+// Komplett ist ein Gebiet erst, wenn jedes Monster zehnmal gefangen ist. So viele braucht Deus.
+const volle = (liste) => zaehle(liste, d.maxFang);
+const komplett = (liste) => volle(liste) === liste.length;
+const faenge = (liste) => liste.reduce((s, m) => s + n(m.id), 0);
 const artFertig = (a) => zaehle(mitglieder[a.id], a.ziel) === mitglieder[a.id].length;
 
 function fortschritt(regel) {
@@ -51,8 +56,8 @@ function monsterZeile(m, imArtBlock = false) {
   const gebiet = d.gebiete.find((g) => g.id === m.gebiet);
   const ziele = [1, art?.ziel, 10];
   const sphaeren = Array.from({ length: 10 }, (_, i) => {
-    const k = [i < ist && 'an', ziele.includes(i + 1) && 'ziel', zuletzt === m.id && i === ist - 1 && 'neu'].filter(Boolean).join(' ');
-    return `<i class="${k}"></i>`;
+    const k = [i < ist && 'an', ziele.includes(i + 1) && 'ziel', zuletzt === m.id && (i === ist - 1 || ist === 10) && 'neu'].filter(Boolean).join(' ');
+    return `<i class="${k}"${ist === 10 && zuletzt === m.id ? ` style="animation-delay:${i * 40}ms"` : ''}></i>`;
   }).join('');
   let zweck = '';
   if (imArtBlock) zweck = esc(gebiet.name);
@@ -79,7 +84,8 @@ const status = (fertig, text) => `<span class="stand${fertig ? ' fertig' : ''}">
 const balken = (ist, soll) => `<div class="balken"><i style="width:${(ist / soll) * 100}%"></i></div>`;
 
 /* ---------- Ansichten ---------- */
-const gefangen = () => d.monster.reduce((s, m) => s + n(m.id), 0);
+const gefangen = () => faenge(d.monster);
+const allesVoll = () => komplett(d.monster);
 const karte = (adresse, bild, name, inhalt) => `<a class="fenster" href="${adresse}" data-sakuga="tap"><div class="fenster-kopf">${symbol(bild)}<h2>${name}</h2>${symbol('pfeil')}</div><div class="fenster-inhalt">${inhalt}</div></a>`;
 
 // Safari darf gespeicherte Daten nach sieben Tagen ohne Besuch löschen, auf dem Home-Bildschirm nicht.
@@ -107,16 +113,20 @@ function zeigeMenue() {
       <a class="marke" href="/"><img src="mortys-welt.svg" alt="" width="32" height="32"> Mortys Welt</a></footer></div>`;
 }
 
-function zeigeGebiete() {
-  const g = d.gebiete.find((x) => x.id === gebietId) || d.gebiete[0];
-  const auswahl = d.gebiete.map((x) => {
+const offenesGebiet = () => d.gebiete.find((x) => x.id === gebietId) || d.gebiete[0];
+function gebietKnoepfe() {
+  const g = offenesGebiet();
+  return d.gebiete.map((x) => {
     const liste = mitglieder[x.id];
-    return `<button data-t="gebiet" data-id="${x.id}" aria-pressed="${x === g && !suche}">${esc(x.name)}<small>${gebietFertig(x) ? `${symbol('haken')} ` : ''}${zaehle(liste, 1)} von ${liste.length}</small></button>`;
+    const voll = komplett(liste);
+    return `<button${voll ? ' class="komplett"' : ''} data-t="gebiet" data-id="${x.id}" aria-pressed="${x === g && !suche}">${esc(x.name)}<small>${voll ? `${symbol('stern')} Komplett` : `${gebietFertig(x) ? `${symbol('haken')} ` : ''}${zaehle(liste, 1)} von ${liste.length}`}</small>${balken(faenge(liste), liste.length * d.maxFang)}</button>`;
   }).join('');
+}
+function zeigeGebiete() {
   return `<div class="kopf">
     <div class="suche"><input id="suche" type="search" placeholder="Monster suchen" aria-label="Monster suchen" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(suche)}"></div>
-    <div class="auswahl" role="group" aria-label="Gebiet wählen">${auswahl}</div></div>
-    <div id="gebiet" class="stapel">${gebietInhalt(g)}</div>`;
+    <div class="auswahl" role="group" aria-label="Gebiet wählen">${gebietKnoepfe()}</div></div>
+    <div id="gebiet" class="stapel">${gebietInhalt(offenesGebiet())}</div>`;
 }
 function gebietInhalt(g) {
   if (suche) {
@@ -132,7 +142,9 @@ function gebietInhalt(g) {
       <div class="fenster-inhalt"><p>${fertig ? 'Alle Monster hier sind gefangen, die Züchtung steht bereit.' : 'Fang hier jedes Monster einmal, dann wird diese Züchtung freigeschaltet.'}</p>
       <p>Belohnung: <b class="beute">${esc(beute(g.zucht.belohnung))}</b></p>
       ${g.notiz ? `<p class="leise">${esc(g.notiz)}</p>` : ''}
-      ${fertig ? haken(g.zucht.id) : ''}</div></section>
+      ${fertig ? haken(g.zucht.id) : ''}</div>
+      <div class="zehner trenner${komplett(liste) ? ' komplett' : ''}"><h3>Jedes Monster 10-mal</h3>${zehnerStand(liste)}${balken(faenge(liste), liste.length * d.maxFang)}
+        <p class="leise">${komplett(liste) ? 'Hier gibt es nichts mehr zu fangen.' : `${faenge(liste)} von ${liste.length * d.maxFang} Fängen, das brauchst du für Deus.`}</p></div></section>
     <section class="fenster" aria-label="Monster">${monsterListe(liste)}</section>`;
 }
 
@@ -162,17 +174,23 @@ function regelBlock(s, mitBesiegt) {
 const zeigeSpezial = () => `<div class="stapel">${titel('Spezialzüchtungen')}<p class="leise">Die stärksten Gegner der Farm. Für Deus musst du alle anderen Züchtungen einmal besiegt haben, deshalb gibt es überall den Knopf Besiegt.</p>` +
   raster(d.spezial.map((s) => regelBlock(s, true)), true) + '</div>';
 
+const zehnerStand = (liste) => `<span class="stand${komplett(liste) ? ' fertig' : ''}">${komplett(liste) ? `${symbol('stern')} Komplett` : `${volle(liste)} von ${liste.length}`}</span>`;
+const zehnerFenster = () => `<section class="fenster"><div class="fenster-kopf"><h2>Jedes Monster 10-mal</h2><span class="stand">${d.gebiete.filter((g) => komplett(mitglieder[g.id])).length} von ${d.gebiete.length}</span></div>
+  <ul class="zehnerliste">${d.gebiete.map((g) => { const liste = mitglieder[g.id]; return `<li><a class="zehner${komplett(liste) ? ' komplett' : ''}" href="#farm/gebiete" data-t="merke-gebiet" data-id="${g.id}"><b>${esc(g.name)}</b>${zehnerStand(liste)}${balken(faenge(liste), liste.length * d.maxFang)}</a></li>`; }).join('')}</ul></section>`;
+const finale = () => `<section class="fenster finale"><div class="fenster-inhalt">${symbol('stern')}<h2>100 % geschafft</h2><p>Alle ${d.monster.length} Monster sind zehnmal gefangen. Der Besitzer der Farm hat keinen freien Käfig mehr.</p>${effekte.moeglich() ? '<button class="knopf haupt" data-t="feiern">Nochmal feiern</button>' : ''}</div></section>`;
+
 function zeigeUeberblick() {
   const summe = gefangen();
   const soll = d.monster.length * d.maxFang;
   const abholbar = alleZuchten().filter((z) => z.fertig() && !stand.abgeholt[z.id]);
   const zuchten = alleZuchten();
-  return `<div class="stapel">${titel('Überblick')}${raster([
+  return `<div class="stapel">${titel('Überblick')}${allesVoll() ? finale() : ''}${raster([
     `<section class="fenster"><div class="fenster-kopf"><h2>Fortschritt</h2><span class="stand">${zahl(summe)} von ${zahl(soll)}</span></div>
       <div class="fenster-inhalt">${balken(summe, soll)}
       <p>${zuchten.filter((z) => z.fertig()).length} von ${zuchten.length} Züchtungen freigeschaltet, ${zuchten.filter((z) => stand.besiegt[z.id]).length} besiegt.</p></div></section>`,
     `<section class="fenster"><div class="fenster-kopf"><h2>Belohnungen zum Abholen</h2><span class="stand">${abholbar.length}</span></div>
       ${abholbar.length ? `<ul class="liste">${abholbar.map((z) => `<li><span><b class="beute">${esc(beute(z.belohnung))}</b><br>${esc(z.name)}</span><button class="knopf" data-t="abgeholt" data-id="${z.id}">Abgeholt</button></li>`).join('')}</ul>` : `<div class="fenster-inhalt"><p class="leise">Gerade liegt nichts bereit. Sobald du eine Sammlung abschließt, steht die Belohnung hier.</p></div>`}</section>`,
+    zehnerFenster(),
     ...d.extras.map((x) => regelBlock(x, false)),
     `<section class="fenster"><div class="fenster-kopf"><h2>Gut zu wissen</h2></div>
       <ul class="tipps">
@@ -356,6 +374,7 @@ function zeichnen() {
   zuletzt = null;
 }
 const auswahlInsBild = () => { const a = $('.auswahl [aria-pressed="true"]'); if (a) a.parentElement.scrollLeft = a.offsetLeft - 16; };
+const ueberblickFeiern = () => { if (seite()[1] === 'ueberblick' && allesVoll()) effekte.ueberblickVoll(); };
 function seitenwechsel() {
   const [bereich, ansicht] = seite();
   if (bereich !== 'menue') merken(`ansicht-${bereich}`, ansicht);
@@ -367,6 +386,7 @@ function seitenwechsel() {
   auswahlInsBild();
   window.scrollTo(0, 0);
   $('#inhalt').focus({ preventScroll: true });
+  ueberblickFeiern();
 }
 window.addEventListener('hashchange', seitenwechsel);
 // Tippen auf den offenen Reiter leert die Suche und springt nach oben. Die Adresse ändert sich dabei nicht.
@@ -397,8 +417,11 @@ function abgleichen() {
   const neu = speicher.laden();
   if (JSON.stringify(neu) === JSON.stringify(stand)) return;
   stand = neu;
-  if (document.activeElement?.id === 'suche') gebietFuellen();
-  else if (!['mischsuche', 'code-ein'].includes(document.activeElement?.id)) zeichnen();
+  if (document.activeElement?.id === 'suche') {
+    gebietFuellen();
+    $('.auswahl').innerHTML = gebietKnoepfe();
+    navigation(...seite());
+  } else if (!['mischsuche', 'code-ein'].includes(document.activeElement?.id)) zeichnen();
 }
 
 function ersetzen(neu, text) {
@@ -414,16 +437,36 @@ document.addEventListener('click', async (e) => {
   const { t, id } = b.dataset;
   if (t === 'plus' || t === 'minus') {
     const wert = Math.max(0, Math.min(d.maxFang, n(id) + (t === 'plus' ? 1 : -1)));
+    const monster = d.monster.find((m) => m.id === id);
+    const geradeVoll = t === 'plus' && wert === d.maxFang && n(id) < wert;
     const vorher = new Set(alleZuchten().filter((z) => z.fertig()).map((z) => z.id));
     aendern('gefangen', id, wert);
     if (t === 'plus') zuletzt = id;
     const neu = alleZuchten().filter((z) => z.fertig() && !vorher.has(z.id));
-    if (neu.length) window.MWSakuga?.hit(b);
-    if (neu.length) melden(`${neu.map((z) => z.name).join(' und ')} gezüchtet! Hol dir ab: ${neu.map((z) => beute(z.belohnung)).join(' und ')}.`);
+    const gebiet = d.gebiete.find((g) => g.id === monster.gebiet);
+    const gebietVoll = geradeVoll && komplett(mitglieder[gebiet.id]);
+    const text = [
+      geradeVoll && allesVoll() ? 'Alle Monster sind zehnmal gefangen, du hast 100 % geschafft!' : gebietVoll && `${gebiet.name} ist komplett, hier hast du jedes Monster 10-mal!`,
+      neu.length && `${neu.map((z) => z.name).join(' und ')} gezüchtet! Hol dir ab: ${neu.map((z) => beute(z.belohnung)).join(' und ')}.`,
+    ].filter(Boolean).join(' ');
+    if (text) melden(text);
+    if (neu.length && !gebietVoll) window.MWSakuga?.hit(b);
     zeichnen();
+    const zeile = $(`.plus[data-id="${id}"]`)?.closest('li');
+    if (geradeVoll && allesVoll()) effekte.alles();
+    else if (gebietVoll) effekte.gebietVoll(zeile);
+    else if (geradeVoll && !neu.length) effekte.monsterVoll(zeile);
+    else if (t === 'plus' && !neu.length && [1, d.arten.find((a) => a.id === monster.art)?.ziel].includes(wert)) effekte.ziel(zeile?.querySelector('.neu'));
   } else if (['besiegt', 'abgeholt', 'waffen'].includes(t)) {
-    aendern(t, id, !stand[t][id]);
+    const an = !stand[t][id];
+    const waffenVorher = waffen.fertigeWaffen(stand);
+    aendern(t, id, an);
+    const waffenJetzt = waffen.fertigeWaffen(stand);
+    if (waffenJetzt > waffenVorher) effekte.waffeFertig(b, waffenJetzt === 7);
+    else if (an) (t === 'besiegt' ? effekte.besiegt : effekte.abgeholt)(b);
     zeichnen();
+  } else if (t === 'feiern') {
+    effekte.alles();
   } else if (t === 'gebiet') {
     gebietId = id;
     suche = '';
@@ -510,7 +553,7 @@ function dateiLaden() {
 
 // Nur den Inhalt tauschen, damit die Tastatur offen bleibt.
 function gebietFuellen() {
-  $('#gebiet').innerHTML = gebietInhalt(d.gebiete.find((g) => g.id === gebietId) || d.gebiete[0]);
+  $('#gebiet').innerHTML = gebietInhalt(offenesGebiet());
   document.querySelectorAll('.auswahl button').forEach((b) => b.setAttribute('aria-pressed', !suche && b.dataset.id === gebietId));
 }
 document.addEventListener('input', (e) => {
@@ -548,6 +591,7 @@ try {
   stand = speicher.laden();
   zeichnen();
   auswahlInsBild();
+  ueberblickFeiern();
 } catch (fehler) {
   console.error(fehler);
   $('#inhalt').innerHTML = '<p class="leer">Die Liste konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.</p>';

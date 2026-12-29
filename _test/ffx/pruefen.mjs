@@ -55,7 +55,7 @@ const seiteErgebnisse = zeigeErgebnisse();
 for (const e of x.ergebnisse) assert.ok(seiteErgebnisse.includes(`<h3>${e.name}</h3>`), e.name);
 assert.equal([...seiteErgebnisse.matchAll(/Alle ([\d.]+) Kombinationen/g)].reduce((s, t) => s + Number(t[1].replace('.', '')), 0), 6328 - 34);
 assert.equal([...zeigeMischen().matchAll(/<option value="\d+"/g)].length, 224);
-for (const name of ['app.js', 'basteln.js', 'hilfen.js', 'speicher.js', 'waffen.js', 'sw.js']) execFileSync(process.execPath, ['--check', path.join(wurzel, name)]);
+for (const name of ['app.js', 'basteln.js', 'hilfen.js', 'speicher.js', 'waffen.js', 'effekte.js', 'sw.js']) execFileSync(process.execPath, ['--check', path.join(wurzel, name)]);
 const jeErgebnis = x.ergebnisse.map(() => []);
 for (let a = 0; a < 112; a++) for (let b = a; b < 112; b++) jeErgebnis[ergebnis(x, a, b)].push(`${a}|${b}`);
 assert.equal(jeErgebnis.flat().length, 6328);

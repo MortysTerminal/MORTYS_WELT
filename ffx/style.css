@@ -120,6 +120,31 @@ button.fenster-kopf:focus-visible { outline-offset: -4px; border-radius: 12px; }
 .balken { height: 12px; border-radius: 8px; background: var(--eingabe); overflow: hidden; }
 .balken i { display: block; height: 100%; background: var(--gelb); border-radius: inherit; }
 
+/* Safari am iPhone rechnet 100vh mit eingeklappter Leiste, dann säßen die Effekte zu tief. */
+body canvas.sakuga-fx { height: 100%; }
+
+/* Jedes Monster zehnmal */
+.zehner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 16px; line-height: 1.4; color: inherit; text-decoration: none; }
+.zehner > :is(.balken, p) { grid-column: 1 / -1; }
+.zehnerliste .zehner { padding: 12px 16px; }
+.zehnerliste li + li { border-top: 1px solid var(--linie); }
+.zehnerliste a:focus-visible { outline-offset: -4px; }
+.zehnerliste .balken { height: 8px; }
+.zehner .stand .symbol { width: 20px; height: 20px; }
+.komplett .balken i { background: var(--richtig); }
+.auswahl .balken { height: 4px; margin-top: 4px; }
+.auswahl .komplett { box-shadow: inset 0 0 0 2px var(--richtig), var(--schatten-klein); }
+.auswahl .komplett small { color: var(--richtig); font-weight: 700; }
+.auswahl [aria-pressed="true"] .balken { background: rgba(32, 32, 32, .3); }
+.auswahl [aria-pressed="true"] .balken i { background: var(--auf-akzent); }
+.auswahl [aria-pressed="true"].komplett { box-shadow: var(--schatten-klein); }
+.auswahl [aria-pressed="true"].komplett small { color: var(--auf-akzent); }
+.finale .fenster-inhalt { align-items: center; text-align: center; padding: 32px 24px; background: var(--fenster); box-shadow: inset 0 0 0 3px var(--gelb); border-radius: 12px; }
+.finale h2 { font-size: 48px; line-height: 1.1; color: var(--gelb); }
+.finale .symbol { width: 64px; height: 64px; color: var(--gelb); }
+@media (min-width: 600px) { .zehner { padding: 24px; } .zehnerliste .zehner { padding: 12px 24px; } }
+@media (hover: hover) { .zehnerliste a:hover { background: var(--fenster-kopf); } }
+
 /* Solaris-Waffen */
 .fenster-kopf small { display: block; font-size: 15px; line-height: 1.4; font-weight: 400; letter-spacing: 0; color: var(--leise); }
 .fenster-kopf span:has(small) { line-height: 1.25; }
