@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FFX-Helfer</title>
+<meta name="description" content="Inoffizieller Begleiter für Final Fantasy X von Mortys Welt: Monsterfarm, Solaris-Waffen und Rikkus Mischungen zum Abhaken.">
+<meta name="theme-color" content="#202020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FFX-Helfer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="stoerung" role="status" hidden></p>
+<nav id="seitenleiste" aria-label="Alle Bereiche"></nav>
+<main id="inhalt" tabindex="-1"><p class="leer">Wird geladen</p><noscript><p class="leer">Der FFX-Helfer braucht JavaScript.</p></noscript></main>
+<div id="meldung" role="status" aria-live="polite"></div>
+<nav id="leiste" aria-label="Bereiche" hidden></nav>
+<script src="../sakuga/sakuga-core.js"></script>
+<script src="../sakuga/mw-sakuga.js"></script>
+<script type="module" src="app.js"></script>
+<script>
+// Eigenständig, damit die Meldung auch kommt, wenn app.js selbst nicht lädt.
+setTimeout(function () {
+  var warten = document.querySelector('#inhalt > .leer');
+  if (warten && warten.textContent === 'Wird geladen') warten.textContent = 'Das Laden dauert ungewöhnlich lange. Prüfe deine Internetverbindung und lade die Seite neu.';
+}, 10000);
+</script>
+</body>
+</html>

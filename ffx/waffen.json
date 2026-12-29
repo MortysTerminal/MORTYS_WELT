@@ -1,0 +1,73 @@
+{
+  "spiegel": [
+    { "id": "spiegel-remium", "name": "Zum Tempel Remium reiten", "text": "Lerne in der Stillen Ebene bei der Trainerin das Chocobo-Reiten. Reite dann in den Südosten der Ebene und untersuche dort die große gelbe Feder." },
+    { "id": "spiegel-rennen", "name": "Das Chocobo-Rennen gewinnen", "text": "Sprich am Tempel das Chocobo auf der rechten Seite an und sei vor ihm in der Mitte. Für den ersten Sieg bekommst du den Nebelspiegel, die Truhen am Weg sind dafür egal." },
+    { "id": "spiegel-familie", "name": "Die Familie im Macalania-Wald", "text": "Am südlichen Eingang des Waldes vermisst eine Frau ihren Mann. Er steht am Nachtlager, sag ihm Bescheid und geh dann zurück zu der Frau." },
+    { "id": "spiegel-kristall", "name": "Das Kind am großen Kristall", "text": "Jetzt ist der Junge verschwunden. Du findest ihn auf dem glitzernden Pfad über dem Wald beim großen Kristall, wo aus dem Nebelspiegel der Solaris-Spiegel wird." }
+  ],
+  "waffen": [
+    {
+      "id": "tidus", "figur": "Tidus", "name": "Ultima-Schwert", "en": "Caladbolg",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Ausweichkonter", "Zauberkonter"],
+      "teile": [
+        { "id": "tidus-waffe", "art": "Waffe", "name": "Ultima-Schwert", "text": "Gewinne in der Stillen Ebene das Rennen Fangfang-Chocobo, die Zeit spielt dabei keine Rolle. Danach ist im Nordwesten der Ebene der Weg frei, den vorher ein Mann versperrt hat.", "hinweis": "Verlässt du die Ebene vorher, steht der Mann wieder da. Dann musst du noch einmal gegen die Trainerin antreten." },
+        { "id": "tidus-marke", "art": "Marke", "name": "Solar-Marke", "text": "Geh im Dom von Zanarkand nach dem Kampf gegen Yunalesca die Treppe hinunter. Du landest wieder im selben Raum und findest hinten bei der Treppe eine Truhe.", "hinweis": "Nimm sie gleich mit. Kommst du erst später zurück, musst du dort zuerst den Schwarzen Bahamut besiegen." },
+        { "id": "tidus-siegel", "art": "Siegel", "name": "Solar-Siegel", "text": "Gewinne Fangfang-Chocobo mit einer Endzeit unter 0:0:0. Jeder Ballon zieht dir 3 Sekunden ab, jeder Treffer durch einen Vogel kostet 3 Sekunden.", "hinweis": "Manche Quellen nennen genau 0:0:0 als Ziel. Mit einer Zeit darunter bist du auf der sicheren Seite." }
+      ]
+    },
+    {
+      "id": "yuna", "figur": "Yuna", "name": "Nirvana", "en": "Nirvana", "bestia": "Valfaris",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Doppel-AP", "MP 1"],
+      "teile": [
+        { "id": "x-nirvana", "feld": "abgeholt", "art": "Waffe", "name": "Nirvana", "text": "Fang jedes Monster der Stillen Ebene einmal. Vor der Monsterfarm steht dann eine Truhe, die du mit dem Solaris-Spiegel öffnest.", "farm": "gebiete", "gebiet": "stille-ebene" },
+        { "id": "yuna-marke", "art": "Marke", "name": "Lunar-Marke", "text": "Schwimm am Strand von Besaid in die kleine Bucht nahe der Stelle, an der Tidus zu Beginn ankommt. Dort steht eine Truhe.", "hinweis": "Das geht schon beim ersten Besuch, später brauchst du dafür das Luftschiff." },
+        { "id": "yuna-siegel", "art": "Siegel", "name": "Lunar-Siegel", "text": "Besiege am Tempel Remium alle Bestia von Belgemine und schick sie danach ins Abyssum.", "hinweis": "Dafür musst du selbst alle Bestia haben, auch Yojinbo, Anima und das Magus-Trio." }
+      ]
+    },
+    {
+      "id": "auron", "figur": "Auron", "name": "Masamune", "en": "Masamune", "bestia": "Yojinbo",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Präventivschlag", "Konter"],
+      "teile": [
+        { "id": "auron-waffe", "art": "Waffe", "name": "Masamune", "text": "Hol zuerst das Alte Schwert, das in der Schlucht der Stillen Ebene am Weg neben der Vergessenen Grotte steckt. Bring es zur Mi'hen-Statue am Fungus-Pass und untersuche danach mit dem Solaris-Spiegel das Zeichen an der Wand.", "hinweis": "Komm über die Djose-Straße. Aus Richtung Mi'hen-Straße kann dich das schwarze Magus-Trio abfangen." },
+        { "id": "auron-marke", "art": "Marke", "name": "Saturn-Marke", "text": "Die Truhe steht ganz am südlichen Ende der alten Mi'hen-Straße. Vom Nordende der Mi'hen-Straße führt ein Weg hinunter." },
+        { "id": "x-saturn-siegel", "feld": "abgeholt", "art": "Siegel", "name": "Saturn-Siegel", "text": "Schalte in der Monsterfarm 10 Züchtungen aus Gebieten und Arten frei, beliebig gemischt.", "farm": "ueberblick" }
+      ]
+    },
+    {
+      "id": "kimahri", "figur": "Kimahri", "name": "Longinus", "en": "Spirit Lance", "bestia": "Ixion",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Doppel-AP", "Ausweichkonter"],
+      "teile": [
+        { "id": "kimahri-waffe", "art": "Waffe", "name": "Longinus", "text": "Bete in der Donnersteppe an drei leuchtenden Kaktor-Steinen. Folge dann im Süden dem Kaktor-Geist zum umgestürzten Turm am östlichen Rand und bete dort noch einmal, damit die Truhe erscheint.", "hinweis": "Die Steine leuchten nur abwechselnd. Warte einfach neben einem, bis er an der Reihe ist." },
+        { "id": "kimahri-marke", "art": "Marke", "name": "Jupiter-Marke", "text": "Geh auf dem Berg Gagazet nach dem Kampf gegen Seymour weiter in Richtung Höhle. Die Truhe steht links versteckt zwischen den Steinsäulen." },
+        { "id": "kimahri-siegel", "art": "Siegel", "name": "Jupiter-Siegel", "text": "Gewinne die Schmetterlingsjagd im Macalania-Wald in beiden Waldabschnitten, sobald du das Luftschiff hast. Berühre jeweils innerhalb von 30 Sekunden alle sieben blauen Schmetterlinge und lass die roten in Ruhe." }
+      ]
+    },
+    {
+      "id": "wakka", "figur": "Wakka", "name": "Weltmeister", "en": "World Champion", "bestia": "Ifrit",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Doppel-AP", "Ausweichkonter"],
+      "teile": [
+        { "id": "wakka-waffe", "art": "Waffe", "name": "Weltmeister", "text": "Beende im Blitzball ein Turnier mindestens als Dritter. Sprich danach mit dem Solaris-Spiegel im Café von Luca die Wirtin an.", "hinweis": "Deutsche Quellen nennen als zweiten Weg 100 gewonnene Spiele." },
+        { "id": "wakka-marke", "art": "Marke", "name": "Merkur-Marke", "text": "Sie liegt im Stadion von Luca in der Kabine der Besaid Aurochs, in einem der hinteren Spinde." },
+        { "id": "wakka-siegel", "art": "Siegel", "name": "Merkur-Siegel", "text": "Gewinne im Blitzball zuerst Wakkas Ekstasen Angriffs-T, Zustands-T und Aurochs-T. Danach kann das Siegel als erster Preis der Liga auftauchen.", "hinweis": "Aurochs-T gibt es erst nach 450 Kämpfen. Speichere, bevor eine neue Liga beginnt, und lade neu, wenn das Siegel nicht unter den Preisen ist." }
+      ]
+    },
+    {
+      "id": "lulu", "figur": "Lulu", "name": "Lord Zwiebel", "en": "Onion Knight", "bestia": "Shiva",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Zauber-Turbo", "MP 1"],
+      "teile": [
+        { "id": "lulu-waffe", "art": "Waffe", "name": "Lord Zwiebel", "text": "Suche mit dem Luftschiff bei etwa X 14 und Y 57 nach dem Tempel Baaj. Besiege dort im Wasser Geos Geyno und tauche dann zur Truhe im Süden des Beckens." },
+        { "id": "lulu-marke", "art": "Marke", "name": "Mars-Marke", "text": "Geh in Guadosalam noch einmal ins Abyssum, sobald Seymour die Stadt verlassen hat. Die Truhe steht links." },
+        { "id": "lulu-siegel", "art": "Siegel", "name": "Mars-Siegel", "text": "Weiche in der Donnersteppe 200 Blitzen hintereinander aus. Das Siegel liegt danach in der Truhe vor Rins Reisebedarf.", "hinweis": "Ein Treffer setzt die Zählung zurück, ebenso Speichern, der Besuch im Reisebedarf und das Verlassen der Steppe. Das Spiel zählt nicht sichtbar mit." }
+      ]
+    },
+    {
+      "id": "rikku", "figur": "Rikku", "name": "Gotteshand", "en": "Godhand",
+      "kann": ["Hit-Expander", "Triple-Ekstase", "Doppel-AP", "Doppel-Gil"],
+      "teile": [
+        { "id": "rikku-waffe", "art": "Waffe", "name": "Gotteshand", "text": "Gib im Luftschiff das Passwort GOTTESHAND ein. Am neuen Ziel unterhalb vom Fungus-Pass öffnest du die Truhe mit dem Solaris-Spiegel." },
+        { "id": "rikku-marke", "art": "Marke", "name": "Venus-Marke", "text": "Such im westlichen Teil der Wüste von Bikanel nach den Sandtrichtern. In einem davon steht die Truhe." },
+        { "id": "rikku-siegel", "art": "Siegel", "name": "Venus-Siegel", "text": "Untersuche im Norden der Wüste den Kaktor-Stein und finde nacheinander die zehn Kaktor-Wächter. Wenn alle Sphäroide eingesetzt sind, legt sich der Sandsturm und gibt die Truhe frei.", "hinweis": "Ob du die Wächter im Minispiel erwischst, ändert nur die zweite Truhe. Das Siegel bekommst du immer." }
+      ]
+    }
+  ]
+}
