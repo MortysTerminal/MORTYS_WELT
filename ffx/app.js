@@ -69,6 +69,9 @@ function monsterZeile(m, imArtBlock = false) {
   </li>`;
 }
 
+// Wie im Spiel: am breiten Bildschirm erst die linke Spalte von oben nach unten, dann die rechte.
+const monsterListe = (liste) => `<ul class="zeilen zwei${liste.length > 1 ? ' spalten' : ''}" style="--zeilen:${Math.ceil(liste.length / 2)}">${liste.map((m) => monsterZeile(m)).join('')}</ul>`;
+
 const haken = (id) => `<div class="haken">
   <button data-t="abgeholt" data-id="${id}" aria-pressed="${!!stand.abgeholt[id]}">${stand.abgeholt[id] ? symbol('haken') : ''}Abgeholt</button>
   <button data-t="besiegt" data-id="${id}" aria-pressed="${!!stand.besiegt[id]}">${stand.besiegt[id] ? symbol('haken') : ''}Besiegt</button></div>`;
@@ -119,7 +122,7 @@ function gebietInhalt(g) {
   if (suche) {
     const s = glatt(suche);
     const treffer = d.monster.filter((m) => glatt(m.name).includes(s) || glatt(m.en).includes(s));
-    return titel('Suchergebnisse') + (treffer.length ? `<div class="fenster"><ul class="zeilen zwei">${treffer.map((m) => monsterZeile(m)).join('')}</ul></div>` : `<p class="leer">Kein fangbares Monster heißt so. Gesucht wird in den deutschen und englischen Namen.</p>`);
+    return titel('Suchergebnisse') + (treffer.length ? `<div class="fenster">${monsterListe(treffer)}</div>` : `<p class="leer">Kein fangbares Monster heißt so. Gesucht wird in den deutschen und englischen Namen.</p>`);
   }
   const liste = mitglieder[g.id];
   const da = zaehle(liste, 1);
@@ -130,7 +133,7 @@ function gebietInhalt(g) {
       <p>Belohnung: <b class="beute">${esc(beute(g.zucht.belohnung))}</b></p>
       ${g.notiz ? `<p class="leise">${esc(g.notiz)}</p>` : ''}
       ${fertig ? haken(g.zucht.id) : ''}</div></section>
-    <section class="fenster" aria-label="Monster"><ul class="zeilen zwei">${liste.map((m) => monsterZeile(m)).join('')}</ul></section>`;
+    <section class="fenster" aria-label="Monster">${monsterListe(liste)}</section>`;
 }
 
 function zeigeArten() {

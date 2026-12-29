@@ -225,7 +225,11 @@ textarea::placeholder { color: var(--leise); opacity: 1; }
   .karten { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
   .zwei { display: grid; }
   .zwei > li:nth-child(2) { border-top: 0; }
-  .zwei > li:nth-child(even) { border-left: 1px solid var(--linie); }
+  .zwei:not(.spalten) > li:nth-child(even) { border-left: 1px solid var(--linie); }
+  /* Spaltenweise wie im Spiel. Die oberste Linie verschwindet hinter dem Fensterrand. */
+  .spalten { position: relative; grid-auto-flow: column; grid-template-rows: repeat(var(--zeilen), auto); margin-top: -1px; }
+  .spalten > li:nth-child(n) { border-top: 1px solid var(--linie); }
+  .spalten::before { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--linie); }
   .kopf { position: static; margin: 0; padding: 24px 0 0; box-shadow: none; gap: 16px; }
   .suche { padding: 0; max-width: 480px; }
   .auswahl { flex-wrap: wrap; overflow: visible; padding: 0; }
